@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AddHabitScreen({ navigation }) {
   const [habitName, setHabitName] = useState('');
 
-  const saveHabit = () => {
+  const saveHabit = async () => {
     if (habitName.trim() === '') {
       Alert.alert('Предупреждение', 'Название привычки не может быть пустым');
       return;
     }
-    navigation.goBack();
+
+    try {
+      const storedHabits = await AsyncStorage.getItem('habits');
+      const habits = storedHabits ? JSON.parse(storedHabits) : [];
+
+      const newHabit = {
+        id: Date.now().toString(),
+        name: habitName,
+        completed: false,
+      };
+
+      const updatedHabits = [...habits, newHabit];
+      await AsyncStorage.setItem('habits', JSON.stringify(updatedHabits));
+
+      navigation.goBack();
+    } catch (e) {
+      console.error("Ошибка при сохранении", e);
+    }
   };
 
   return (
@@ -19,7 +37,7 @@ export default function AddHabitScreen({ navigation }) {
         style={styles.input}
         value={habitName}
         onChangeText={setHabitName}
-        placeholder="Например: Сделать зарядку"
+        placeholder="Читать 10 страниц"
       />
       <Button title="Сохранить" onPress={saveHabit} />
     </View>

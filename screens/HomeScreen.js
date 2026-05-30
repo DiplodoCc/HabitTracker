@@ -1,11 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, Button, FlatList, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function HomeScreen({ navigation }) {
-  const [habits, setHabits] = useState([
-    { id: '1', name: 'Сделать зарядку', completed: false },
-    { id: '2', name: 'Выпить стакан воды', completed: true },
-  ]);
+  const [habits, setHabits] = useState([]);
+
+  const loadHabits = async () => {
+    try {
+      const storedHabits = await AsyncStorage.getItem('habits');
+      if (storedHabits !== null) {
+        setHabits(JSON.parse(storedHabits));
+      } else {
+        setHabits([]);
+      }
+    } catch (e) {
+      console.error("Ошибка загрузки привычек", e);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadHabits();
+    }, [])
+  );
 
   return (
     <View style={styles.container}>
@@ -25,7 +43,7 @@ export default function HomeScreen({ navigation }) {
               <Button
                 title="Удалить"
                 color="red"
-                onPress={() => {}} 
+                onPress={() => {}}
               />
             </View>
           </View>
