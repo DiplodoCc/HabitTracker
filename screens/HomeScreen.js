@@ -25,6 +25,33 @@ export default function HomeScreen({ navigation }) {
     }, [])
   );
 
+  // Функция изменения статуса привычки
+  const toggleHabit = async (id) => {
+    const updatedHabits = habits.map(habit => {
+      if (habit.id === id) {
+        return { ...habit, completed: !habit.completed };
+      }
+      return habit;
+    });
+    setHabits(updatedHabits);
+    try {
+      await AsyncStorage.setItem('habits', JSON.stringify(updatedHabits));
+    } catch (e) {
+      console.error("Ошибка при обновлении привычки", e);
+    }
+  };
+
+  // Функция удаления привычки
+  const deleteHabit = async (id) => {
+    const updatedHabits = habits.filter(habit => habit.id !== id);
+    setHabits(updatedHabits);
+    try {
+      await AsyncStorage.setItem('habits', JSON.stringify(updatedHabits));
+    } catch (e) {
+      console.error("Ошибка при удалении привычки", e);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -38,12 +65,12 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.buttonsContainer}>
               <Button
                 title={item.completed ? "Сбросить" : "Выполнить"}
-                onPress={() => {}} 
+                onPress={() => toggleHabit(item.id)}
               />
               <Button
                 title="Удалить"
                 color="red"
-                onPress={() => {}}
+                onPress={() => deleteHabit(item.id)}
               />
             </View>
           </View>
